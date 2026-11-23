@@ -11,7 +11,7 @@ export const GET: APIRoute = ({ site }) => {
     "/sobre/",
     "/contato/",
     "/privacidade/",
-    ...articles.map((article) => ({ path: `/${article.slug}/`, lastmod: article.updated })),
+    ...articles.filter((article) => article.indexable).map((article) => ({ path: `/${article.slug}/`, lastmod: article.updated })),
     ...categories.map((category) => `/categoria/${category.slug}/`),
     ...tagEntries.filter((tag) => tagCount(tag.slug) >= 2).map((tag) => `/tag/${tag.slug}/`),
   ].map((entry) => (typeof entry === "string" ? { path: entry } : entry));

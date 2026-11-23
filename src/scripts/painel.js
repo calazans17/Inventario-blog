@@ -3,6 +3,7 @@
 import { pages, supabase } from "./auth.js";
 import { BUCKET, fromRow, toRow } from "../lib/supabase.js";
 import { escapeHtml as h, inline, paragraphs, youtubeId } from "../lib/inline.js";
+import { blocksText, duplicateOf, publicationProblems, textSimilarity } from "../lib/editorial-quality.js";
 
 const { base } = document.body.dataset;
 const config = JSON.parse(document.querySelector("#panel-config").textContent);
@@ -218,12 +219,13 @@ function renderList() {
 function postRow(post) {
   const { data } = post;
   const cat = category(data.category);
+  const qualityIssues = publicationProblems(data);
   return `
     <li class="post-row">
       <a class="post-row-main" href="#/editar/${h(post.slug)}">
         <span class="post-thumb">${data.image ? `<img src="${h(imgUrl(data.image))}" alt="" loading="lazy" />` : ""}</span>
         <span class="post-row-copy">
-          <span class="post-row-meta">${cat ? `<span class="category-label">${cat.icon}${h(cat.name)}</span>` : ""}<span class="chip">${h(formatoLabel(data.formato))}${data.formato === "review" && data.review ? ` ★ ${nota(data.review.nota)}` : ""}</span>${data.rascunho ? `<span class="chip chip--draft">Rascunho</span>` : `<span class="chip chip--live">No ar</span>`}</span>
+          <span class="post-row-meta">${cat ? `<span class="category-label">${cat.icon}${h(cat.name)}</span>` : ""}<span class="chip">${h(formatoLabel(data.formato))}${data.formato === "review" && data.review ? ` ★ ${nota(data.review.nota)}` : ""}</span>${data.rascunho ? `<span class="chip chip--draft">Rascunho</span>` : `<span class="chip chip--live">No ar</span>`}${qualityIssues.length ? `<span class="chip chip--draft" title="${h(qualityIssues.join("; "))}">Revisar · ${qualityIssues.length}</span>` : ""}</span>
           <strong>${h(data.title || "Sem título")}</strong>
           <small>${data.date ? dateLabel(data.date) : ""}${data.rascunho ? "" : ` · ${viewsLabel(post.slug)}`}</small>
         </span>
@@ -281,6 +283,8 @@ function newDraft() {
     review: { nota: 4, veredito: "", pros: [], contras: [] },
     seoTitle: "",
     seoDescription: "",
+    authorName: userName(),
+    authorBio: "Redatora do Somos Inventário.",
     rascunho: false,
   };
 }
@@ -413,9 +417,11 @@ function renderEditor() {
           <div class="card-preview" id="card-preview">${cardPreview()}</div>
         </section>
         <details class="side-card seo-card">
-          <summary class="field-label">Google (opcional)</summary>
+          <summary class="field-label">Google e autoria</summary>
           <label class="field"><span class="field-label">Título <small class="counter" data-counter="seoTitle"></small></span><input data-path="seoTitle" value="${h(draft.seoTitle ?? "")}" placeholder="Usa o título da matéria" /></label>
           <label class="field"><span class="field-label">Descrição <small class="counter" data-counter="seoDescription"></small></span><textarea data-path="seoDescription" rows="3" placeholder="Usa o trecho de chamada">${h(draft.seoDescription ?? "")}</textarea></label>
+          <label class="field"><span class="field-label">Nome da autora</span><input data-path="authorName" value="${h(draft.authorName ?? "")}" placeholder="Nome e sobrenome" /></label>
+          <label class="field"><span class="field-label">Mini bio</span><textarea data-path="authorBio" rows="3" placeholder="Experiência e temas que cobre">${h(draft.authorBio ?? "")}</textarea></label>
           <div class="serp" id="serp">${serpPreview()}</div>
         </details>
         ${draft.existing ? `<button type="button" class="link-button link-button--danger" data-action="delete-current">Excluir esta postagem</button>` : ""}
@@ -723,6 +729,16 @@ function validate(publishing) {
     if (!draft.image) errors.push("Escolha uma imagem de capa.");
     if (!draft.category) errors.push("Escolha a categoria.");
     if (!draft.blocos.some((bloco) => !blockIsEmpty(bloco))) errors.push("O corpo da matéria está vazio.");
+    const qualityDraft = { ...draft, blocos: draft.blocos.filter((bloco) => !blockIsEmpty(bloco)) };
+    for (const problem of publicationProblems(qualityDraft)) errors.push(`Qualidade editorial: ${problem}.`);
+    const exact = duplicateOf({ slug: draft.slug, ...qualityDraft }, posts);
+    if (exact) errors.push(`O corpo é idêntico ao de “${exact.data.title}”. Revise ou concentre o assunto em uma única matéria.`);
+    const currentText = blocksText(qualityDraft.blocos);
+    const similar = posts
+      .filter((post) => post.slug !== draft.slug && !post.data.rascunho)
+      .map((post) => ({ post, score: textSimilarity(currentText, blocksText(post.data.blocos)) }))
+      .sort((a, b) => b.score - a.score)[0];
+    if (similar?.score >= 0.9) errors.push(`O texto está ${Math.round(similar.score * 100)}% semelhante a “${similar.post.data.title}”.`);
   }
   const box = document.querySelector("#form-errors");
   box.hidden = errors.length === 0;
@@ -755,6 +771,8 @@ async function save(publishing) {
     review: draft.formato === "review" ? { nota: Number(draft.review.nota), veredito: draft.review.veredito?.trim() || undefined, pros: draft.review.pros, contras: draft.review.contras } : undefined,
     seoTitle: draft.seoTitle?.trim() || undefined,
     seoDescription: draft.seoDescription?.trim() || undefined,
+    authorName: draft.authorName?.trim() || undefined,
+    authorBio: draft.authorBio?.trim() || undefined,
     rascunho: !publishing,
     blocos: draft.blocos.filter((bloco) => !blockIsEmpty(bloco)).map(cleanBlock),
   };
@@ -780,7 +798,7 @@ async function save(publishing) {
     }
     const saved = JSON.parse(serialized);
     // Campos opcionais apagados no editor também precisam ser apagados no banco.
-    const row = { ...toRow({ imageCredit: null, review: null, seoTitle: null, seoDescription: null, ...saved }), slug, updated_at: new Date().toISOString() };
+    const row = { ...toRow({ imageCredit: null, review: null, seoTitle: null, seoDescription: null, authorName: null, authorBio: null, ...saved }), slug, updated_at: new Date().toISOString() };
     const { error } = draft.existing
       ? await supabase.from("posts").update(row).eq("slug", slug)
       : await supabase.from("posts").insert(row);

@@ -13,10 +13,11 @@ const {
   article,
   schema,
   noindex = false,
+  canonicalPath,
 } = Astro.props;
 // Fundo das páginas de leitura (.article-shell::before em global.css), embutido para não depender da base do site.
 const readingPattern = `--reading-pattern: url("data:image/svg+xml,${encodeURIComponent(patternSvg("#000"))}")`;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const canonical = new URL(canonicalPath || Astro.url.pathname, Astro.site).href;
 const home = new URL(url("/"), Astro.site).href;
 const shareImage = image && new URL(image, Astro.site).href;
 const structuredData = schema ?? {
@@ -37,7 +38,7 @@ const structuredData = schema ?? {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#B23B2F" />
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url("/favicon.svg")} />
     <link rel="manifest" href={url("/manifest.webmanifest")} />

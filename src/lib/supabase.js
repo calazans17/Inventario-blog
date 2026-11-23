@@ -6,7 +6,7 @@ export const SUPABASE_KEY = import.meta.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY || "
 export const BUCKET = "imagens";
 
 // Colunas do banco (snake_case) ↔ campos da postagem usados no site e no painel.
-const renamed = { image_alt: "imageAlt", image_credit: "imageCredit", seo_title: "seoTitle", seo_description: "seoDescription" };
+const renamed = { image_alt: "imageAlt", image_credit: "imageCredit", seo_title: "seoTitle", seo_description: "seoDescription", author_name: "authorName", author_bio: "authorBio" };
 
 export function fromRow(row) {
   const post = {};

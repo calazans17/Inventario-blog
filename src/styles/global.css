@@ -268,6 +268,8 @@ button.button-link { border: 0; cursor: pointer; }
 .article-heading h1 { font-size: clamp(38px, 5.6vw, 70px); line-height: 1.04; letter-spacing: -.01em; }
 .article-deck { margin: 20px 0 28px; color: var(--muted); font-size: clamp(18px, 2vw, 22px); line-height: 1.5; }
 .article-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 16px; padding-top: 22px; border-top: 1px solid var(--line); }
+.article-author { display: flex; max-width: 520px; flex-direction: column; gap: 2px; margin-right: auto; }
+.article-author span { color: var(--muted); font-size: 14px; }
 .article-published { display: flex; flex-direction: column; gap: 2px; color: var(--muted); font-size: 14px; }
 .article-published span { color: var(--slate); font-size: 11px; }
 .article-cover { margin-top: 8px; }

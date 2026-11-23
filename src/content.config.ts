@@ -52,6 +52,8 @@ const posts = defineCollection({
     review: z.object({ nota: z.number().min(0).max(5), veredito: z.string().optional(), pros: z.array(z.string()).default([]), contras: z.array(z.string()).default([]) }).optional(),
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),
+    authorName: z.string().optional(),
+    authorBio: z.string().optional(),
   }),
 });
 

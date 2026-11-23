@@ -16,16 +16,17 @@ const sameTopic = (item) => item.category === article.category || item.tags.some
 const review = article.formato === "review" ? article.review : undefined;
 const stars = review ? Array.from({ length: 5 }, (_, index) => Math.max(0, Math.min(1, review.nota - index))) : [];
 const related = [...articles.filter((item) => item.slug !== article.slug && sameTopic(item)), ...articles.filter((item) => item.slug !== article.slug && !sameTopic(item))].slice(0, 3);
+const canonicalArticle = article.duplicateOf ? articles.find((item) => item.slug === article.duplicateOf) : article;
 const articleSchema = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "NewsArticle", headline: article.title, description: article.seo.description, image: [new URL(article.image, Astro.site).href], datePublished: article.date, dateModified: article.updated, author: { "@type": "Organization", name: "Somos Inventário", url: new URL(url("/"), Astro.site).href }, publisher: { "@type": "Organization", name: "Somos Inventário", url: new URL(url("/"), Astro.site).href }, mainEntityOfPage: new URL(articlePath(article), Astro.site).href },
+    { "@type": "NewsArticle", headline: article.title, description: article.seo.description, image: [new URL(article.image, Astro.site).href], datePublished: article.date, dateModified: article.updated, author: { "@type": "Person", name: article.author.name }, publisher: { "@type": "Organization", name: "Somos Inventário", url: new URL(url("/"), Astro.site).href }, mainEntityOfPage: new URL(articlePath(article), Astro.site).href },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Início", item: new URL(url("/"), Astro.site).href }, { "@type": "ListItem", position: 2, name: category.name, item: new URL(categoryPath(category), Astro.site).href }, { "@type": "ListItem", position: 3, name: article.title }] },
   ],
 };
 ---
 
-<BaseLayout title={`${article.seo.title} — Somos Inventário`} description={article.seo.description} image={article.image} article={article} schema={articleSchema}>
+<BaseLayout title={`${article.seo.title} — Somos Inventário`} description={article.seo.description} image={article.image} article={article} schema={articleSchema} noindex={!article.indexable} canonicalPath={canonicalArticle ? articlePath(canonicalArticle) : undefined}>
   <main id="main-content" class="article-shell" data-slug={article.slug}>
     <div class="container">
       <nav class="breadcrumbs" aria-label="Você está em"><a href={url("/")}>Início</a><span aria-hidden="true">/</span><a href={categoryPath(category)}>{category.name}</a></nav>
@@ -34,6 +35,7 @@ const articleSchema = {
         <h1>{article.title}</h1>
         <p class="article-deck">{article.summary}</p>
         <div class="article-byline">
+          <div class="article-author"><strong>{article.author.name}</strong><span>{article.author.bio}</span></div>
           <div class="article-published"><time datetime={article.date}>{longDate(article.date)} · {clockTime(article.date)}</time><span>{article.readingTime} min de leitura</span></div>
         </div>
       </header>

@@ -1,4 +1,5 @@
 import { getCollection } from "astro:content";
+import { duplicateKey, indexingProblems, publicationProblems } from "../lib/editorial-quality.js";
 
 // Base do site (ex.: "/inventario" no GitHub Pages, "" num domínio próprio).
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -57,7 +58,8 @@ export const placements = [
 
 const wordCount = (text = "") => text.split(/\s+/).filter(Boolean).length;
 // Texto dos blocos (para tempo de leitura e busca).
-export const blocksText = (blocos = []) => blocos.map((bloco) => [bloco.texto, bloco.titulo, bloco.pergunta, bloco.resposta, bloco.nome, bloco.legenda, ...(bloco.itens ?? [])].filter(Boolean).join(" ")).join(" ");
+export { blocksText } from "../lib/editorial-quality.js";
+import { blocksText } from "../lib/editorial-quality.js";
 
 // O Supabase só entrega as publicadas (ver src/lib/supabase.js).
 const entries = (await getCollection("posts")).map((entry) => {
@@ -81,9 +83,19 @@ const entries = (await getCollection("posts")).map((entry) => {
     guide: data.onde.includes("guias"),
     tags: data.tags,
     seo: { title: data.seoTitle || data.title, description: data.seoDescription || data.summary },
+    author: { name: data.authorName || "Redação Somos Inventário", bio: data.authorBio || "Equipe editorial do Somos Inventário." },
+    qualityProblems: publicationProblems(data),
+    indexingProblems: indexingProblems(data),
+    duplicateKey: duplicateKey(data),
   };
 });
 
+const duplicateOwners = new Map();
+for (const article of [...entries].sort((a, b) => new Date(a.date) - new Date(b.date))) {
+  article.duplicateOf = article.duplicateKey.length > 300 ? duplicateOwners.get(article.duplicateKey) : undefined;
+  if (!article.duplicateOf && article.duplicateKey.length > 300) duplicateOwners.set(article.duplicateKey, article.slug);
+  article.indexable = article.indexingProblems.length === 0 && !article.duplicateOf;
+}
 export const articles = [...entries].sort((a, b) => new Date(b.date) - new Date(a.date));
 
 export const getCategory = (slug) => categories.find((category) => category.slug === slug);

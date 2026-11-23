@@ -18,10 +18,16 @@ create table if not exists public.posts (
   review jsonb,
   seo_title text,
   seo_description text,
+  author_name text,
+  author_bio text,
   rascunho boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Migração segura para projetos que já possuem a tabela posts.
+alter table public.posts add column if not exists author_name text;
+alter table public.posts add column if not exists author_bio text;
 
 -- Quem pode publicar. Qualquer pessoa pode criar conta em /cadastro, mas só escreve
 -- quem estiver nesta tabela (veja "Liberar uma conta" no fim do arquivo).
