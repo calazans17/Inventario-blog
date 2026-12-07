@@ -21,7 +21,8 @@ export function toRow(post) {
 
 // Postagens publicadas, lidas no build do site.
 export async function publishedPosts() {
-  const response = await fetch(`${SUPABASE_URL}/rest/v1/posts?select=*&rascunho=eq.false&order=date.desc`, {
+  const query = new URLSearchParams({ select: "*", rascunho: "eq.false", date: `lte.${new Date().toISOString()}`, order: "date.desc" });
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/posts?${query}`, {
     headers: { apikey: SUPABASE_KEY },
   });
   if (!response.ok) {

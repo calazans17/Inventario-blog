@@ -1,11 +1,13 @@
 ---
 import PanelLayout from "../layouts/PanelLayout.astro";
-import { categories, formatos, placements, url } from "../data/content.js";
+import { articles, categories, formatos, placements, url } from "../data/content.js";
 import { icons, gridToPath, ICON_SIZE } from "../lib/pixel.js";
 
 // Categorias, formatos e lugares da home vêm do mesmo lugar que o site usa.
 const svg = (name) => `<svg class="pixel-icon" width="16" height="16" viewBox="0 0 ${ICON_SIZE} ${ICON_SIZE}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><path d="${gridToPath(icons[name] ?? icons.mais)}"/></svg>`;
 const config = {
+  builtAt: new Date().toISOString(),
+  livePosts: Object.fromEntries(articles.map((article) => [article.slug, article.updated])),
   categories: categories.map(({ slug, name, icon }) => ({ slug, name, icon: svg(icon) })),
   formatos,
   placements,

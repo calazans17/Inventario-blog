@@ -50,7 +50,7 @@ alter table public.posts enable row level security;
 alter table public.editores enable row level security;
 
 drop policy if exists "posts: leitura" on public.posts;
-create policy "posts: leitura" on public.posts for select using (rascunho = false or public.is_editor());
+create policy "posts: leitura" on public.posts for select using ((rascunho = false and date <= now()) or public.is_editor());
 drop policy if exists "posts: escrita" on public.posts;
 create policy "posts: escrita" on public.posts for all to authenticated using (public.is_editor()) with check (public.is_editor());
 

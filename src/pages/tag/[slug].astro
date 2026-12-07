@@ -11,7 +11,7 @@ const { tag } = Astro.props;
 const entries = articles.filter((article) => article.tags.some((label) => tagSlug(label) === tag.slug));
 ---
 
-<BaseLayout title={`#${tag.name} — Somos Inventário`} description={`Histórias sobre ${tag.name} no arquivo do Somos Inventário.`} noindex={entries.length < 2}>
+<BaseLayout title={`#${tag.name} — Somos Inventário`} description={`Histórias sobre ${tag.name} no arquivo do Somos Inventário.`} noindex>
   <main id="main-content" class="archive-page container">
     <nav class="breadcrumbs" aria-label="Você está em"><a href={url("/")}>Início</a><span aria-hidden="true">/</span><span>Tags</span></nav>
     <header class="archive-heading"><span class="eyebrow">Palavras-chave &amp; conexões</span><h1><em>#</em>{tag.name}</h1><span class="archive-count">{entries.length} {entries.length === 1 ? "história" : "histórias"} no arquivo</span></header>

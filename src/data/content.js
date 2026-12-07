@@ -1,3 +1,4 @@
+import { cleanTags, tagSlug } from "../lib/tags.js";
 import { getCollection } from "astro:content";
 import { duplicateKey, indexingProblems, publicationProblems } from "../lib/editorial-quality.js";
 
@@ -81,7 +82,7 @@ const entries = (await getCollection("posts")).map((entry) => {
     featured: data.onde.includes("principal"),
     trending: data.onde.includes("em-alta"),
     guide: data.onde.includes("guias"),
-    tags: data.tags,
+    tags: cleanTags(data.tags),
     seo: { title: data.seoTitle || data.title, description: data.seoDescription || data.summary },
     author: { name: data.authorName || "Redação Somos Inventário", bio: data.authorBio || "Equipe editorial do Somos Inventário." },
     qualityProblems: publicationProblems(data),
@@ -102,7 +103,9 @@ export const getCategory = (slug) => categories.find((category) => category.slug
 export const categoryFor = (article) => getCategory(article.category);
 export const articlePath = (article) => url(`/${article.slug}/`);
 export const categoryPath = (category) => url(`/categoria/${category.slug}/`);
-export const tagSlug = (tag) => tag.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export { tagSlug };
+export const authorPath = (author) => url(`/autora/${tagSlug(author.name)}/`);
+export const authors = [...new Map(articles.map(({ author }) => [tagSlug(author.name), author]).reverse()).values()];
 export const tagPath = (tag) => url(`/tag/${tagSlug(tag)}/`);
 export const tagEntries = [...new Map(articles.flatMap((article) => article.tags).map((name) => [tagSlug(name), { name, slug: tagSlug(name) }])).values()];
 

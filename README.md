@@ -34,7 +34,7 @@ O workflow `.github/workflows/deploy.yml` faz o build lendo as postagens publica
 
 - a cada push na `main`;
 - de hora em hora (isso também mantém o projeto grátis do Supabase ativo, que pausa depois de 7 dias sem uso);
-- na hora em que alguém salva na Redação, depois de rodar `supabase/deploy-trigger.sql` com um token do GitHub (passo a passo no arquivo);
+- na hora em que alguém salva na Redação, depois de configurar o token dedicado no Vault e rodar `supabase/deploy-trigger.sql` (passo a passo no arquivo);
 - no botão **Actions → Publicar no GitHub Pages → Run workflow**.
 
 Se o Supabase não responder, o build falha e o site no ar continua como estava.
@@ -102,3 +102,5 @@ O service worker só é registrado no build (`npm run build && npm run preview`)
 Rotas: `/`, `/{slug}/`, `/categoria/{slug}/`, `/tag/{slug}/`, `/busca/?q=termo`, `/entrar/`, `/painel/` (`/admin/` redireciona). `sitemap.xml` e `robots.txt` são gerados no build.
 
 A newsletter já guarda os e-mails (`supabase/newsletter.sql`), mas o envio ainda não está ligado.
+
+Para agendamento em bancos existentes, aplique `supabase/agendamento.sql`. O site estático inclui uma matéria na primeira publicação após a data marcada. O painel indica a hora de geração da versão carregada.

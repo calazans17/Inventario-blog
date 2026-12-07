@@ -1,5 +1,6 @@
 // Redação do Somos Inventário: lista de postagens e editor em blocos.
 // Tudo roda no navegador e salva no Supabase (tabela posts e bucket de imagens).
+import { cleanTags } from "../lib/tags.js";
 import { pages, supabase } from "./auth.js";
 import { BUCKET, fromRow, toRow } from "../lib/supabase.js";
 import { escapeHtml as h, inline, paragraphs, youtubeId } from "../lib/inline.js";
@@ -9,7 +10,7 @@ const { base } = document.body.dataset;
 const config = JSON.parse(document.querySelector("#panel-config").textContent);
 let user = null;
 const view = document.querySelector("#view");
-const RESERVED = ["busca", "categoria", "tag", "entrar", "cadastro", "painel", "admin", "sobre", "contato", "privacidade", "ads", "marca", "uploads", "404", "sitemap", "robots", "offline", "icones"];
+const RESERVED = ["busca", "autora", "categoria", "tag", "entrar", "cadastro", "painel", "admin", "sobre", "contato", "privacidade", "ads", "marca", "uploads", "404", "sitemap", "robots", "offline", "icones"];
 
 let posts = [];
 // Visualizações por postagem (supabase/visualizacoes.sql): slug → { total, ultimos_7, hoje }.
@@ -160,7 +161,14 @@ function setNav(active) {
 /* ---------- publicação ---------- */
 
 // O site é estático: depois de salvar, o GitHub Actions refaz as páginas (ver .github/workflows/deploy.yml).
-const SITE_DELAY = "O site atualiza em alguns minutos.";
+const SITE_DELAY = "A mudança entra no ar na próxima publicação do site.";
+function publicationStatus(slug, data) {
+  if (data.rascunho) return Object.hasOwn(config.livePosts, slug) ? "Retirada pendente" : "Rascunho";
+  if (new Date(data.date).getTime() > Date.now()) return Object.hasOwn(config.livePosts, slug) ? "Reagendada · versão anterior no ar" : "Agendada";
+  if (!Object.hasOwn(config.livePosts, slug)) return "Aguardando publicação";
+  if (Date.parse(data.updated_at) > Date.parse(config.livePosts[slug])) return "Atualização pendente";
+  return "No ar";
+}
 
 /* ---------- lista ---------- */
 
@@ -169,12 +177,12 @@ let listQuery = "";
 
 function renderList() {
   setNav("lista");
-  const published = posts.filter((post) => !post.data.rascunho);
+  const publishedCount = Object.keys(config.livePosts).length;
   const drafts = posts.filter((post) => post.data.rascunho);
   const normalized = slugify(listQuery).replace(/-/g, " ");
   const weekViews = [...views.values()].reduce((total, item) => total + Number(item.ultimos_7), 0);
   const visible = posts.filter((post) => {
-    if (listFilter === "publicadas" && post.data.rascunho) return false;
+    if (listFilter === "publicadas" && !Object.hasOwn(config.livePosts, post.slug)) return false;
     if (listFilter === "rascunhos" && !post.data.rascunho) return false;
     if (listFilter === "mais-vistas" && post.data.rascunho) return false;
     return !normalized || slugify(`${post.data.title} ${post.data.summary} ${(post.data.tags ?? []).join(" ")}`).replace(/-/g, " ").includes(normalized);
@@ -188,11 +196,12 @@ function renderList() {
       <div>
         <span class="eyebrow">${greeting}, ${h(firstName(userName()))}</span>
         <h1>O que vai pro <em>inventário</em> hoje?</h1>
+        <small>Versão do site gerada em ${dateLabel(config.builtAt)}. Recarregue o painel para conferir a versão mais recente.</small>
       </div>
       <a class="primary-button" href="#/nova"><span>Nova postagem</span><span aria-hidden="true">+</span></a>
     </section>
     <section class="dash-stats" aria-label="Resumo">
-      <div><strong>${published.length}</strong><span>no ar</span></div>
+      <div><strong>${publishedCount}</strong><span>no ar nesta versão</span></div>
       <div><strong>${drafts.length}</strong><span>rascunhos</span></div>
       <div title="Visitas nas matérias nos últimos 7 dias"><strong>${count(weekViews)}</strong><span>visualizações · 7 dias</span></div>
       <div class="dash-cats">${config.categories.map((item) => `<span title="${h(item.name)}">${item.icon}<b>${posts.filter((post) => post.data.category === item.slug).length}</b></span>`).join("")}</div>
@@ -220,18 +229,19 @@ function postRow(post) {
   const { data } = post;
   const cat = category(data.category);
   const qualityIssues = publicationProblems(data);
+  const status = publicationStatus(post.slug, data);
   return `
     <li class="post-row">
       <a class="post-row-main" href="#/editar/${h(post.slug)}">
         <span class="post-thumb">${data.image ? `<img src="${h(imgUrl(data.image))}" alt="" loading="lazy" />` : ""}</span>
         <span class="post-row-copy">
-          <span class="post-row-meta">${cat ? `<span class="category-label">${cat.icon}${h(cat.name)}</span>` : ""}<span class="chip">${h(formatoLabel(data.formato))}${data.formato === "review" && data.review ? ` ★ ${nota(data.review.nota)}` : ""}</span>${data.rascunho ? `<span class="chip chip--draft">Rascunho</span>` : `<span class="chip chip--live">No ar</span>`}${qualityIssues.length ? `<span class="chip chip--draft" title="${h(qualityIssues.join("; "))}">Revisar · ${qualityIssues.length}</span>` : ""}</span>
+          <span class="post-row-meta">${cat ? `<span class="category-label">${cat.icon}${h(cat.name)}</span>` : ""}<span class="chip">${h(formatoLabel(data.formato))}${data.formato === "review" && data.review ? ` ★ ${nota(data.review.nota)}` : ""}</span><span class="chip ${status === "No ar" ? "chip--live" : "chip--draft"}">${status}</span>${qualityIssues.length ? `<span class="chip chip--draft" title="${h(qualityIssues.join("; "))}">Revisar · ${qualityIssues.length}</span>` : ""}</span>
           <strong>${h(data.title || "Sem título")}</strong>
           <small>${data.date ? dateLabel(data.date) : ""}${data.rascunho ? "" : ` · ${viewsLabel(post.slug)}`}</small>
         </span>
       </a>
       <div class="post-row-actions">
-        ${data.rascunho ? "" : `<a class="icon-button" href="${base}/${h(post.slug)}/" target="_blank" rel="noreferrer" title="Ver no site">↗</a>`}
+        ${!Object.hasOwn(config.livePosts, post.slug) ? "" : `<a class="icon-button" href="${base}/${h(post.slug)}/" target="_blank" rel="noreferrer" title="Ver no site">↗</a>`}
         <button type="button" class="icon-button icon-button--danger" data-action="delete-post" data-slug="${h(post.slug)}" title="Excluir">✕</button>
       </div>
     </li>`;
@@ -348,7 +358,7 @@ function renderEditor() {
   view.innerHTML = `
     <div class="editor-bar">
       <a class="section-link" href="#/" data-action="back"><span aria-hidden="true">←</span> Postagens</a>
-      <span class="editor-state" id="editor-state">${draft.existing ? (draft.rascunho ? "Rascunho" : "No ar") : "Nova postagem"}</span>
+      <span class="editor-state" id="editor-state">${draft.existing ? publicationStatus(draft.slug, draft) : "Nova postagem"}</span>
       <div class="editor-bar-actions">
         <button type="button" class="ghost-button" data-action="toggle-preview" aria-pressed="${showPreview}">${showPreview ? "Voltar a escrever" : "Pré-visualizar"}</button>
         <button type="button" class="ghost-button" data-action="save-draft">Salvar rascunho</button>
@@ -767,7 +777,7 @@ async function save(publishing) {
     imageAlt: draft.imageAlt.trim(),
     imageCredit: draft.imageCredit?.trim() || undefined,
     onde: draft.onde,
-    tags: draft.tags,
+    tags: cleanTags(draft.tags),
     review: draft.formato === "review" ? { nota: Number(draft.review.nota), veredito: draft.review.veredito?.trim() || undefined, pros: draft.review.pros, contras: draft.review.contras } : undefined,
     seoTitle: draft.seoTitle?.trim() || undefined,
     seoDescription: draft.seoDescription?.trim() || undefined,
@@ -806,10 +816,10 @@ async function save(publishing) {
     // Imagens que saíram da postagem não ficam sobrando no bucket.
     if (previous) await removeImages(imagesOf(previous.data).filter((path) => !imagesOf(saved).includes(path)));
     try { localStorage.removeItem(draftKey()); } catch { /* ignora */ }
-    const post = { slug, data: saved };
+    const post = { slug, data: { ...saved, updated_at: row.updated_at } };
     posts = sortPosts([post, ...posts.filter((item) => item.slug !== slug)]);
     dirty = false;
-    toast(publishing ? `Publicado! ${SITE_DELAY}` : `Rascunho salvo.${previous && !previous.data.rascunho ? ` A postagem sai do ar. ${SITE_DELAY}` : ""}`);
+    toast(publishing ? (Date.parse(saved.date) > Date.now() ? `Agendada para ${dateLabel(saved.date)}. Entra no ar na primeira publicação do site após esse horário.` : `Postagem salva. ${SITE_DELAY}`) : `Rascunho salvo.${previous && !previous.data.rascunho ? ` A postagem sai do ar. ${SITE_DELAY}` : ""}`);
     if (location.hash !== `#/editar/${slug}`) {
       history.replaceState(null, "", `#/editar/${slug}`);
       lastHash = location.hash;

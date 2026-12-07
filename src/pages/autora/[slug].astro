@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleCard from "../../components/ArticleCard.astro";
+import { articles, authors, authorPath, tagSlug, url } from "../../data/content.js";
+
+export function getStaticPaths() {
+  return authors.map((author) => ({ params: { slug: tagSlug(author.name) }, props: { author } }));
+}
+
+const { author } = Astro.props;
+const entries = articles.filter((article) => authorPath(article.author) === authorPath(author));
+const profile = new URL(authorPath(author), Astro.site).href;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  url: profile,
+  mainEntity: { "@type": "Person", name: author.name, description: author.bio, url: profile },
+};
+---
+<BaseLayout title={`${author.name} — Somos Inventário`} description={author.bio} schema={schema}>
+  <main id="main-content" class="archive-page container">
+    <nav class="breadcrumbs" aria-label="Você está em"><a href={url("/")}>Início</a><span aria-hidden="true">/</span><span>Autoria</span></nav>
+    <header class="archive-heading"><h1>{author.name}</h1><p>{author.bio}</p></header>
+    <h2>Matérias publicadas</h2>
+    <div class="card-grid">{entries.map((article, index) => <ArticleCard article={article} index={index} />)}</div>
+  </main>
+</BaseLayout>
