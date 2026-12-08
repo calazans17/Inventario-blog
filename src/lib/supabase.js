@@ -1,3 +1,5 @@
+import { aplicarFontesDosGuias } from "../data/fontes-guias.js";
+
 // Conexão com o Supabase (banco, login e imagens). A chave publicável é pública por
 // natureza: quem protege os dados são as regras do banco (supabase/schema.sql).
 // PUBLIC_SUPABASE_URL e PUBLIC_SUPABASE_PUBLISHABLE_KEY permitem apontar para outro projeto.
@@ -11,7 +13,7 @@ const renamed = { image_alt: "imageAlt", image_credit: "imageCredit", seo_title:
 export function fromRow(row) {
   const post = {};
   for (const [column, value] of Object.entries(row)) if (value !== null) post[renamed[column] ?? column] = value;
-  return post;
+  return aplicarFontesDosGuias(post);
 }
 
 export function toRow(post) {

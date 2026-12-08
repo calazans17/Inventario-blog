@@ -14,13 +14,15 @@ const schema = { "@context": "https://schema.org", "@type": "ContactPage", name:
     <div class="article-body legal-body">
       <p class="contact-email"><a href={`mailto:${site.email}`}>{site.email}</a></p>
 
-      <h2>Sobre o que escrever</h2>
-      <ul>
-        <li><strong>Pautas e sugestões:</strong> um jogo, um famoso, um produto ou um achado que merece aparecer aqui.</li>
-        <li><strong>Parcerias e publicidade:</strong> conteúdo patrocinado, envio de produtos e anúncios. Todo conteúdo patrocinado é sinalizado.</li>
-        <li><strong>Correções:</strong> mande o link da matéria e o que está errado.</li>
-        <li><strong>Privacidade e dados pessoais (LGPD):</strong> pedidos de acesso, correção ou exclusão de dados. Coloque "Privacidade" no assunto. Saiba mais na <a href={url("/privacidade/")}>Política de Privacidade</a>.</li>
-      </ul>
+      <h2>Quer sugerir uma pauta?</h2>
+      <p>Conte o que chamou sua atenção e por que vale uma matéria. Pode ser um jogo que chegou a uma nova plataforma, uma novidade de beleza ou uma história que começou nas redes. Se a sugestão veio de um anúncio, vídeo ou entrevista, inclua o link original. Quando houver data de lançamento ou um evento, diga também quando e onde acontece.</p>
+
+      <h2>Encontrou um erro?</h2>
+      <p>Envie o endereço da matéria, copie a frase que precisa de revisão e explique o que mudou. Um link para o comunicado oficial, por exemplo, ajuda a conferir uma data ou uma informação sobre um produto. Para pedir uma correção de crédito, identifique a imagem ou o trecho e indique a autoria correta.</p>
+
+      <h2>Parcerias e privacidade</h2>
+      <p>Para propor uma parceria, diga qual marca ou projeto você representa e o que pretende divulgar. Conteúdo patrocinado é identificado na própria publicação.</p>
+      <p>Para assuntos de dados pessoais, use “Privacidade” no assunto do e-mail. Se o pedido for sobre a newsletter, informe o endereço usado na inscrição. Você também pode consultar a <a href={url("/privacidade/")}>Política de Privacidade</a>.</p>
 
       {social.length > 0 && <>
         <h2>Nas redes</h2>

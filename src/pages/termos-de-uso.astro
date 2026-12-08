@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site, url } from "../data/content.js";
+---
+
+<BaseLayout title={`Termos de Uso — ${site.name}`} description="Orientações para ler, compartilhar e citar o conteúdo do Somos Inventário e entrar em contato com a redação.">
+  <main id="main-content" class="archive-page container">
+    <nav class="breadcrumbs" aria-label="Você está em"><a href={url("/")}>Início</a><span aria-hidden="true">/</span><span>Termos de Uso</span></nav>
+    <header class="archive-heading"><h1>Termos de <em>Uso</em></h1><p>Publicados em <time datetime="2026-12-08">8 de dezembro de 2026</time>.</p></header>
+    <div class="article-body legal-body">
+      <h2>Leitura e compartilhamento</h2>
+      <p>Você pode ler o Somos Inventário sem criar uma conta e compartilhar os links das matérias em mensagens, redes sociais e outros sites. Ao comentar uma matéria, prefira o endereço da publicação original para que seus leitores tenham acesso a eventuais correções.</p>
+      <h2>Citações, textos e imagens</h2>
+      <p>Ao citar um trecho, identifique a pessoa que assina a matéria e o Somos Inventário e inclua o link de origem. Se quiser republicar um texto inteiro ou reutilizar uma fotografia, consulte primeiro as condições do titular dos direitos. Algumas imagens pertencem a fotógrafos, estúdios ou assessorias identificados na legenda. Para saber com quem tratar de uma autorização, fale com a <a href={url("/contato/")}>redação</a>.</p>
+      <h2>Guias, ofertas e links externos</h2>
+      <p>Os guias reúnem informações e escolhas editoriais. Preços, cupons, estoque e disponibilidade de jogos podem mudar após a publicação. Ao seguir um link para uma loja, confira as condições diretamente com quem oferece o produto.</p>
+      <h2>Newsletter, privacidade e correções</h2>
+      <p>A inscrição na newsletter é opcional. A <a href={url("/privacidade/")}>Política de Privacidade</a> explica como usamos seu e-mail e como sair da lista. Você pode rever suas <button type="button" class="inline-button" data-cookie-prefs>preferências de cookies</button> a qualquer momento.</p>
+      <p>Encontrou um erro ou precisa falar sobre a autoria de um material? Envie o endereço da página para <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </main>
+</BaseLayout>

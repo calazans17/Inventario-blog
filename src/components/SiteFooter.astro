@@ -14,7 +14,7 @@ const social = Object.entries(site.social).filter(([, link]) => link);
     <div class="footer-links">
       <div><span class="eyebrow">Assuntos</span>{categories.map((category) => <a href={categoryPath(category)}><PixelIcon name={category.icon} size={14} />{category.name}</a>)}</div>
       <div><span class="eyebrow">Somos</span><a href={url("/sobre/")}>Sobre nós</a><a href={url("/contato/")}>Contato</a><a href={url("/busca/")}>Arquivo</a><a href={url("/#newsletter")}>Newsletter</a>{social.map(([name, link]) => <a href={link} target="_blank" rel="noreferrer">{name} ↗</a>)}</div>
-      <div><span class="eyebrow">Transparência</span><a href={url("/privacidade/")}>Política de Privacidade</a><a href={url("/privacidade/#cookies")}>Cookies</a><button type="button" class="footer-button" data-cookie-prefs>Preferências de cookies</button></div>
+      <div><span class="eyebrow">Transparência</span><a href={url("/termos-de-uso/")}>Termos de Uso</a><a href={url("/privacidade/")}>Política de Privacidade</a><a href={url("/privacidade/#cookies")}>Cookies</a><button type="button" class="footer-button" data-cookie-prefs>Preferências de cookies</button></div>
     </div>
     <div class="footer-bottom"><span>© {new Date().getFullYear()} {site.name}</span><a href="#top">Voltar ao topo ↑</a></div>
   </div>

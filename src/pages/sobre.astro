@@ -23,9 +23,12 @@ const schema = { "@context": "https://schema.org", "@type": "AboutPage", name: `
       <ul>
         <li><strong>Opinião própria.</strong> Reviews e listas refletem o que a equipe testou, jogou, ouviu ou usou. Marcas não aprovam textos antes da publicação.</li>
         <li><strong>Publicidade sinalizada.</strong> O site pode exibir anúncios e, quando houver conteúdo patrocinado ou produto recebido de marca, isso fica escrito na própria matéria.</li>
-        <li><strong>Correções.</strong> Errou, corrigiu. Se você encontrou uma informação errada, conta pra gente pelo <a href={url("/contato/")}>contato</a>.</li>
         <li><strong>Sua privacidade.</strong> Para ler o site não precisa de cadastro; a newsletter pede só o e-mail. O que coletamos e por quê está na <a href={url("/privacidade/")}>Política de Privacidade</a>.</li>
       </ul>
+
+      <h2>Como apuramos e corrigimos as matérias</h2>
+      <p>Num guia de jogos, a ficha da desenvolvedora ajuda a conferir a plataforma e os modos de jogo. A escolha de qual título vale uma noite com os amigos é da redação. Nos guias de beleza, a descrição do fabricante ajuda a identificar a proposta de cada produto. Na seção Fontes, o leitor pode abrir essas referências e conferir de onde veio uma informação.</p>
+      <p>Se uma data mudou, um crédito ficou incompleto ou um trecho precisa de correção, <a href={url("/contato/")}>escreva para a redação</a> com o link da matéria. A equipe compara o trecho com a referência indicada e, quando confirma o erro, corrige a própria publicação.</p>
 
       <h2>Fale com a gente</h2>
       <p>Sugestão de pauta, parceria ou só um oi: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>

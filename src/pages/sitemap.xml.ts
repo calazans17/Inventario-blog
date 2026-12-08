@@ -7,6 +7,7 @@ export const GET: APIRoute = ({ site }) => {
     "/sobre/",
     "/contato/",
     "/privacidade/",
+    "/termos-de-uso/",
     ...articles.filter((article) => article.indexable).map((article) => ({ path: `/${article.slug}/`, lastmod: article.updated })),
     ...categories.map((category) => `/categoria/${category.slug}/`),
     ...authors.map((author) => `/autora/${tagSlug(author.name)}/`),
